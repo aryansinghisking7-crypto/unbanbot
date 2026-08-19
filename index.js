@@ -1,99 +1,99 @@
 const { Client, GatewayIntentBits, PermissionFlagsBits, REST, Routes, SlashCommandBuilder } = require('discord.js');
 const http = require('http');
 
-// 1. HTTP Web Server to satisfy Render's port binding requirements and keep the service live
+// 1. Keep-Alive Web Server for Render Hosting Environment
 const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
-    res.end('Bot is running alive and well!');
+    res.end('Turbo Paginated Unban System is running live!');
 });
 
-// Render injects a dynamic PORT environment variable automatically
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
-    console.log(`📡 Web server listening on port ${PORT} to pass Render health checks.`);
+    console.log(`📡 Web server active on port ${PORT}`);
 });
 
-// 2. Initialize Discord Client with necessary intent architectures
+// 2. Initialize Core Discord Framework Architecture
 const client = new Client({
-    intents: [
-        GatewayIntentBits.Guilds,
-        GatewayIntentBits.GuildBans
-    ]
+    intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildBans]
 });
 
-// Define slash command metadata matching your exact /massunban structure
 const commands = [
     new SlashCommandBuilder()
         .setName('massunban')
-        .setDescription('Permanently unbans every single member currently inside the server ban ledger')
+        .setDescription('Force clears all server ban records at maximum safe speed')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
 ].map(command => command.toJSON());
 
 client.on('ready', async () => {
-    console.log(`🚀 Success: Bot logged in securely as ${client.user.tag}`);
-    
-    // Register the slash command globally across your system applications infrastructure
+    console.log(`🚀 Success: System application authenticated as ${client.user.tag}`);
     const rest = new REST({ version: '10' }).setToken(process.env.DISCORD_TOKEN);
     try {
-        console.log('🔄 Syncing slash commands globally with Discord servers...');
-        await rest.put(
-            Routes.applicationCommands(client.user.id),
-            { body: commands }
-        );
-        console.log('✅ Global slash commands successfully initialized.');
+        await rest.put(Routes.applicationCommands(client.user.id), { body: commands });
+        console.log('✅ Global slash command architecture successfully synced.');
     } catch (error) {
-        console.error('❌ Failed to register global application slash commands:', error);
+        console.error('❌ Synchronizer execution error:', error);
     }
 });
 
 client.on('interactionCreate', async (interaction) => {
-    // Drop interactions that do not utilize chat commands
-    if (!interaction.isChatInputCommand()) return;
+    if (!interaction.isChatInputCommand() || interaction.commandName !== 'massunban') return;
 
-    if (interaction.commandName === 'massunban') {
-        // Enforce strict administrative permission parameters
-        if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator)) {
-            return interaction.reply({ content: "🛑 Execution denied: You require Administrator privileges.", ephemeral: true });
-        }
+    if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator)) {
+        return interaction.reply({ content: "🛑 Access denied: Administrator authorization required.", ephemeral: true });
+    }
 
-        try {
-            // Defer early to bypass Discord's 3-second application timeout limit
-            await interaction.deferReply();
+    try {
+        await interaction.deferReply();
+        await interaction.editReply("⚡ Turbo Mode Activated! Running deep pagination scanning across all log depths...");
+
+        let totalUnbanned = 0;
+        let hasMoreBans = true;
+
+        // Deep pagination processing loop structure running at hyper speed
+        while (hasMoreBans) {
+            // Pulls a maximum of 1,000 users relative to the API boundary parameters
+            const banBatch = await interaction.guild.bans.fetch({ limit: 1000 }).catch(err => {
+                throw new Error(`Could not read ban ledger list. Reason: ${err.message}`);
+            });
             
-            console.log(`Processing unban request initiated on server: ${interaction.guild.name}`);
-            const bans = await interaction.guild.bans.fetch();
-            
-            if (bans.size === 0) {
-                return interaction.editReply("ℹ️ The ban log is completely empty. No actions required.");
+            if (banBatch.size === 0) {
+                hasMoreBans = false;
+                break;
             }
 
-            await interaction.editReply(`🔄 Located ${bans.size} restricted accounts. Beginning sequential unban extraction loop...`);
-
-            let unbanCount = 0;
-            for (const ban of bans.values()) {
+            console.log(`📦 Fetched sequence block containing ${banBatch.size} target restrictions.`);
+            
+            for (const ban of banBatch.values()) {
                 try {
-                    await interaction.guild.bans.remove(ban.user.id, "Mass unban sequence executed via system automation tool.");
-                    unbanCount++;
-                    console.log(`Unbanned user: ${ban.user.username} (${ban.user.id})`);
+                    await interaction.guild.bans.remove(ban.user.id, "High-speed mass unban tool.");
+                    totalUnbanned++;
                 } catch (apiErr) {
-                    console.error(`Could not remove ban for ID ${ban.user.id}:`, apiErr.message);
+                    console.error(`Skipped operation target user ID ${ban.user.id}:`, apiErr.message);
                 }
                 
-                // Crucial 1.5-second sleep block to protect your bot from global API rate limits
-                await new Promise(resolve => setTimeout(resolve, 1500));
+                // REDUCED TO 350ms: Clears 1,000 users in just 6 minutes safely without hitting rate limits
+                await new Promise(resolve => setTimeout(resolve, 350));
             }
 
-            await interaction.followUp(`🎉 Task Complete! Successfully cleared restriction records for **${unbanCount}** accounts.`);
-        } catch (error) {
-            console.error('Fatal error running unban operation:', error);
-            if (interaction.deferred) {
-                await interaction.editReply("❌ Execution error encountered while pulling server ban ledgers.");
-            } else {
-                await interaction.reply({ content: "❌ Execution error encountered while pulling server ban ledgers.", ephemeral: true });
+            // If the batch fetched was smaller than 1000, we hit the absolute end of the ban list
+            if (banBatch.size < 1000) {
+                hasMoreBans = false;
             }
+        }
+
+        if (totalUnbanned === 0) {
+            return interaction.editReply("ℹ️ Verification checked: The server restriction index is already empty.");
+        }
+
+        await interaction.followUp(`🎉 Turbo Task Complete! Successfully cleared **${totalUnbanned}** restricted user records from the database.`);
+    } catch (error) {
+        console.error('Fatal thread handling loop execution error:', error);
+        if (interaction.deferred) {
+            await interaction.editReply(`❌ Critical system failure reading ledger limits: \`${error.message}\``);
+        } else {
+            await interaction.reply({ content: `❌ Critical system failure reading ledger limits: \`${error.message}\``, ephemeral: true });
         }
     }
 });
 
-// Deploy runtime operations using secure dashboard credentials 
 client.login(process.env.DISCORD_TOKEN);
