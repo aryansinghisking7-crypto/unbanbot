@@ -1,0 +1,12 @@
+{
+  "name": "discord-mass-unban-bot",
+  "version": "1.0.0",
+  "description": "Discord mass unban bot built for seamless deployment on Render using /massunban",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.17.3"
+  }
+}
